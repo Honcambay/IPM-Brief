@@ -2226,6 +2226,653 @@ p:last-child { margin-bottom: 0; }
   .bar-row { grid-template-columns: 1fr; gap: 4px; }
 }
 
+/* ==========================================================================
+   SMART SEARCH TRIGGER (SIDEBAR) & COMMAND PALETTE MODAL (DARK + LIGHT)
+   ========================================================================== */
+.kbd-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  min-width: 22px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+  flex-shrink: 0;
+}
+[data-theme="dark"] .kbd-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #94a3b8;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Compact Sidebar Search Bar (right under VI/EN + Theme controls, above Home) */
+.sidebar-search-trigger {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+[data-theme="dark"] .sidebar-search-trigger {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+.sidebar-search-trigger:hover,
+.sidebar-search-trigger:focus-visible {
+  outline: none;
+  border-color: rgba(var(--primary-rgb), 0.85);
+  color: var(--text-main);
+  background: rgba(var(--primary-rgb), 0.08);
+  box-shadow:
+    0 0 0 1px rgba(var(--primary-rgb), var(--hover-ring)),
+    0 0 18px -2px rgba(var(--primary-rgb), var(--hover-glow-outer));
+}
+.sidebar-search-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.sidebar-search-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Command Palette Overlay + Backdrop Blur */
+.cmd-overlay,
+.cmd-overlay * {
+  box-sizing: border-box;
+}
+.cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8.5vh 16px 24px;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+[data-theme="dark"] .cmd-overlay {
+  background: rgba(2, 6, 14, 0.72);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+.cmd-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Modal Container */
+.cmd-modal {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid rgba(var(--primary-rgb), 0.26);
+  box-shadow:
+    0 24px 64px -16px rgba(15, 23, 42, 0.28),
+    0 0 0 1px rgba(var(--primary-rgb), 0.12),
+    0 0 36px -10px rgba(var(--primary-rgb), 0.20);
+  transform: translateY(-10px) scale(0.985);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-theme="dark"] .cmd-modal {
+  background:
+    radial-gradient(ellipse 70% 110px at 50% 0%, rgba(var(--primary-rgb), 0.14) 0%, transparent 72%),
+    #080d16;
+  border-color: rgba(var(--primary-rgb), 0.36);
+  box-shadow:
+    0 28px 80px -12px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(var(--primary-rgb), 0.22),
+    0 0 48px -10px rgba(var(--primary-rgb), 0.30);
+}
+.cmd-overlay.open .cmd-modal {
+  transform: translateY(0) scale(1);
+}
+
+/* Input Header */
+.cmd-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.cmd-input-icon {
+  width: 19px;
+  height: 19px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.cmd-input {
+  width: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.cmd-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.cmd-clear-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.cmd-clear-btn.visible { display: inline-flex; }
+.cmd-clear-btn:hover {
+  color: var(--text-main);
+  border-color: rgba(var(--primary-rgb), 0.7);
+  background: var(--primary-soft);
+}
+.cmd-close-btn {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+[data-theme="dark"] .cmd-close-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #94a3b8;
+}
+.cmd-close-btn:hover {
+  color: var(--text-main);
+  border-color: rgba(var(--primary-rgb), 0.75);
+}
+
+/* Filter Tabs Row */
+.cmd-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+  background: rgba(var(--primary-rgb), 0.02);
+}
+.cmd-tabs::-webkit-scrollbar { display: none; }
+.cmd-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.cmd-tab:hover {
+  border-color: rgba(var(--primary-rgb), 0.65);
+  color: var(--text-main);
+}
+.cmd-tab.active {
+  background: rgba(var(--primary-rgb), 0.14);
+  border-color: rgba(var(--primary-rgb), 0.75);
+  color: var(--primary);
+  box-shadow: 0 0 12px -2px rgba(var(--primary-rgb), 0.25);
+}
+.cmd-tab-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+.cmd-tab.active .cmd-tab-count {
+  background: rgba(var(--primary-rgb), 0.22);
+  color: var(--primary);
+}
+
+/* Results / Empty State Body */
+.cmd-body {
+  flex: 1;
+  min-height: 180px;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  scroll-behavior: smooth;
+}
+.cmd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.cmd-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cmd-link-btn:hover {
+  background: var(--primary-soft);
+}
+
+/* Recent & Quick Chips */
+.cmd-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.cmd-chip-wrap:last-child { margin-bottom: 4px; }
+.cmd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+[data-theme="dark"] .cmd-chip {
+  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(var(--primary-rgb), 0.30);
+  color: #e2e8f0;
+}
+.cmd-chip:hover {
+  border-color: rgba(var(--primary-rgb), 0.78);
+  color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.10);
+  box-shadow: 0 0 14px -3px rgba(var(--primary-rgb), 0.28);
+}
+[data-theme="dark"] .cmd-chip:hover {
+  background: rgba(var(--primary-rgb), 0.18);
+  border-color: rgba(var(--primary-rgb), 0.82);
+  color: #f0f9ff;
+}
+.cmd-chip-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+.cmd-chip-del:hover {
+  background: rgba(var(--primary-rgb), 0.22);
+  color: var(--text-main);
+}
+
+/* Missing-Week Course Coverage Exception Notice */
+.cmd-exception-card {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--text-main);
+}
+.cmd-exception-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--warning);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cmd-exception-desc {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.cmd-exception-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Search Result Rows */
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  margin-bottom: 6px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.cmd-item:last-child { margin-bottom: 0; }
+.cmd-item:hover,
+.cmd-item.active {
+  background: rgba(var(--primary-rgb), 0.10);
+  border-color: rgba(var(--primary-rgb), 0.55);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+[data-theme="dark"] .cmd-item:hover,
+[data-theme="dark"] .cmd-item.active {
+  background: rgba(var(--primary-rgb), 0.13);
+  border-color: rgba(var(--primary-rgb), 0.62);
+}
+
+.cmd-week-badge {
+  min-width: 46px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.12);
+  border: 1px solid rgba(var(--primary-rgb), 0.30);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cmd-item-main {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.cmd-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.cmd-item-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.cmd-type-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.cmd-type-lesson {
+  background: rgba(var(--primary-rgb), 0.14);
+  color: var(--primary);
+  border-color: rgba(var(--primary-rgb), 0.30);
+}
+.cmd-type-concept {
+  background: rgba(20, 184, 166, 0.13);
+  color: var(--viz-teal);
+  border-color: rgba(20, 184, 166, 0.30);
+}
+.cmd-type-formula,
+.cmd-type-glossary {
+  background: rgba(167, 139, 250, 0.14);
+  color: var(--viz-violet);
+  border-color: rgba(167, 139, 250, 0.30);
+}
+.cmd-type-quiz {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+.cmd-item-track {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  overflow-wrap: break-word;
+}
+.cmd-item-snippet {
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cmd-item-arrow {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary);
+  opacity: 0;
+  align-self: center;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.cmd-item.active .cmd-item-arrow,
+.cmd-item:hover .cmd-item-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Exact Keyword Highlight */
+mark.cmd-hl {
+  background: rgba(var(--primary-rgb), 0.24);
+  color: inherit;
+  font-weight: 800;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+[data-theme="dark"] mark.cmd-hl {
+  background: rgba(var(--primary-rgb), 0.34);
+  color: #e0f2fe;
+}
+
+/* Empty / No-Results State */
+.cmd-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-secondary);
+}
+.cmd-empty-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+.cmd-empty-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+.cmd-empty-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Keyboard Hints Footer */
+.cmd-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: rgba(var(--primary-rgb), 0.025);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.cmd-hints {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cmd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Target Deep-Link Spotlight Flash Animation */
+@keyframes searchFlashPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--primary-rgb), 0.78), 0 0 28px rgba(var(--primary-rgb), 0.45);
+    border-color: rgba(var(--primary-rgb), 0.95);
+  }
+  55% {
+    box-shadow: 0 0 0 6px rgba(var(--primary-rgb), 0.22), 0 0 32px rgba(var(--primary-rgb), 0.35);
+    border-color: rgba(var(--primary-rgb), 0.9);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+.search-flash-target {
+  animation: searchFlashPulse 1.8s ease-out;
+}
+
+/* Mobile Sheet Mode (Full Screen <= 720px) */
+@media (max-width: 720px) {
+  .cmd-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+  .cmd-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    transform: translateY(18px);
+  }
+  .cmd-overlay.open .cmd-modal {
+    transform: translateY(0);
+  }
+  .cmd-header {
+    padding: 12px 12px;
+    gap: 8px;
+  }
+  .cmd-tabs {
+    padding: 8px 12px;
+  }
+  .cmd-body {
+    padding: 10px 10px 16px;
+  }
+  .cmd-item {
+    gap: 9px;
+    padding: 10px 9px;
+  }
+  .cmd-week-badge {
+    min-width: 40px;
+    padding: 3px 5px;
+    font-size: 0.7rem;
+  }
+  .cmd-item-arrow {
+    display: none;
+  }
+  .cmd-footer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-overlay,
+  .cmd-modal,
+  .cmd-item,
+  .search-flash-target {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -2236,7 +2883,8 @@ p:last-child { margin-bottom: 0; }
     <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-controls="sidebar" aria-expanded="false" data-i18n-aria="openMenu">☰</button>
     <div class="mobile-title" id="mobileTitle">Investment &amp; Portfolio Management</div>
     <div style="display:flex; gap:6px;">
-      <button type="button" class="ctrl-btn" id="mobileLangBtn" aria-label="Switch language">🇻🇳 VI</button>
+      <button type="button" class="ctrl-btn" id="mobileSearchBtn" data-i18n-aria="cmdOpenAria" aria-label="Mở tìm kiếm thông minh (Ctrl+K)">🔍</button>
+      <button type="button" class="ctrl-btn" id="mobileLangBtn" aria-label="Switch language (Alt+A)">🇻🇳 VI</button>
       <button type="button" class="ctrl-btn" id="mobileThemeBtn" aria-label="Toggle theme">🌙</button>
     </div>
   </header>
@@ -2255,9 +2903,17 @@ p:last-child { margin-bottom: 0; }
           </div>
         </div>
         <div class="sidebar-controls">
-          <button type="button" class="ctrl-btn lang-toggle" id="langToggleBtn" data-i18n="langBtn" aria-label="Switch language VI / EN">🇻🇳 VI / 🇬🇧 EN</button>
+          <button type="button" class="ctrl-btn lang-toggle" id="langToggleBtn" data-i18n="langBtn" aria-label="Switch language VI / EN (Alt+A)" title="Switch language (Alt + A)">🇻🇳 VI / 🇬🇧 EN</button>
           <button type="button" class="ctrl-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
         </div>
+        <button type="button" class="sidebar-search-trigger" id="sidebarSearchTrigger" data-i18n-aria="cmdOpenAria" aria-label="Mở tìm kiếm thông minh (Ctrl+K)">
+          <svg class="sidebar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="sidebar-search-label" data-i18n="cmdTriggerPlaceholder">Tìm bài học, W6b, WACC...</span>
+          <kbd class="kbd-chip" data-kbd-search>Ctrl K</kbd>
+        </button>
         <div class="sidebar-progress">
           <div class="sidebar-progress-meta">
             <span data-i18n="sidebarProgress">Tiến độ hoàn thành</span>
@@ -2296,6 +2952,42 @@ p:last-child { margin-bottom: 0; }
     </div>
   </div>
 
+  <!-- Smart Search Command Palette Modal -->
+  <div class="cmd-overlay" id="cmdPaletteOverlay" aria-hidden="true">
+    <div class="cmd-modal" role="dialog" aria-modal="true" aria-labelledby="cmdInput">
+      <div class="cmd-header">
+        <svg class="cmd-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" class="cmd-input" id="cmdInput" autocomplete="off" spellcheck="false"
+               placeholder="Tìm bài học, khái niệm, công thức, tuần học (VD: W6b, dong tien tu do, CAPM)..."
+               aria-label="Search course content">
+        <button type="button" class="cmd-clear-btn" id="cmdClearBtn" aria-label="Clear search">×</button>
+        <button type="button" class="cmd-close-btn" id="cmdCloseBtn">Esc</button>
+      </div>
+      <div class="cmd-tabs" role="tablist" aria-label="Search category filters">
+        <button type="button" class="cmd-tab active" role="tab" aria-selected="true" data-cmd-tab="all">
+          <span class="cmd-tab-label">Tất cả</span><span class="cmd-tab-count" style="display:none;"></span>
+        </button>
+        <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-tab="lessons">
+          <span class="cmd-tab-label">Bài học</span><span class="cmd-tab-count" style="display:none;"></span>
+        </button>
+        <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-tab="ref">
+          <span class="cmd-tab-label">Thuật ngữ &amp; Công thức</span><span class="cmd-tab-count" style="display:none;"></span>
+        </button>
+        <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-tab="quiz">
+          <span class="cmd-tab-label">Ôn tập (Quiz)</span><span class="cmd-tab-count" style="display:none;"></span>
+        </button>
+      </div>
+      <div class="cmd-body" id="cmdBody" role="listbox" aria-label="Search results"></div>
+      <div class="cmd-footer">
+        <div class="cmd-hints" id="cmdFooterHints"></div>
+        <span style="font-weight:700; color:var(--primary);">IPM Smart Search</span>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -2317,6 +3009,33 @@ const i18n = {
     themeDark: "Chế độ tối",
     langBtn: "🇻🇳 VI / 🇬🇧 EN",
     openMenu: "Mở menu điều hướng",
+    langSwitchedToast: "🇻🇳 Đã chuyển sang Tiếng Việt (Alt+A)",
+
+    /* Smart Search & Command Palette */
+    cmdTriggerPlaceholder: "Tìm bài học, W6b, WACC...",
+    cmdOpenAria: "Mở tìm kiếm thông minh (Ctrl+K)",
+    cmdInputPlaceholder: "Tìm bài học, khái niệm, công thức, tuần học (VD: W6b, dong tien tu do, CAPM)...",
+    cmdCloseBtn: "Đóng",
+    cmdTabAll: "Tất cả",
+    cmdTabLessons: "Bài học",
+    cmdTabRef: "Thuật ngữ & Công thức",
+    cmdTabQuiz: "Ôn tập (Quiz)",
+    cmdRecentTitle: "Tìm kiếm gần đây",
+    cmdClearRecent: "Xóa lịch sử",
+    cmdQuickTitle: "Gợi ý học nhanh",
+    cmdResultsTitle: "Kết quả phù hợp",
+    cmdTypeLesson: "Bài học",
+    cmdTypeConcept: "Khái niệm",
+    cmdTypeFormula: "Công thức",
+    cmdTypeGlossary: "Thuật ngữ",
+    cmdTypeQuiz: "Ôn tập Quiz",
+    cmdNoResultsTitle: "Không tìm thấy nội dung phù hợp",
+    cmdNoResultsSub: "Thử gõ mã tuần (W1–W3, W6–W10), thuật ngữ viết tắt (NPV, WACC, YTM, CAPM) hoặc tiếng Việt không dấu.",
+    cmdMissingWeekTitle: "Lưu ý phạm vi tài liệu khóa học",
+    cmdHintNav: "Di chuyển",
+    cmdHintOpen: "Mở mục",
+    cmdHintClose: "Đóng",
+    cmdHintLang: "Đổi VI/EN",
 
     /* Home */
     heroTag1: "Khóa học tương tác",
@@ -2445,6 +3164,33 @@ const i18n = {
     themeDark: "Dark Mode",
     langBtn: "🇻🇳 VI / 🇬🇧 EN",
     openMenu: "Open navigation menu",
+    langSwitchedToast: "🇬🇧 Switched to English (Alt+A)",
+
+    /* Smart Search & Command Palette */
+    cmdTriggerPlaceholder: "Search lessons, W6b, WACC...",
+    cmdOpenAria: "Open smart search (Ctrl+K)",
+    cmdInputPlaceholder: "Search lessons, concepts, formulas, weeks (e.g., W6b, free cash flow, CAPM)...",
+    cmdCloseBtn: "Close",
+    cmdTabAll: "All",
+    cmdTabLessons: "Lessons",
+    cmdTabRef: "Formulas & Glossary",
+    cmdTabQuiz: "Quiz",
+    cmdRecentTitle: "Recent Searches",
+    cmdClearRecent: "Clear history",
+    cmdQuickTitle: "Quick Study Shortcuts",
+    cmdResultsTitle: "Matching Results",
+    cmdTypeLesson: "Lesson",
+    cmdTypeConcept: "Concept",
+    cmdTypeFormula: "Formula",
+    cmdTypeGlossary: "Glossary",
+    cmdTypeQuiz: "Quiz Practice",
+    cmdNoResultsTitle: "No matching study content found",
+    cmdNoResultsSub: "Try a week code (W1–W3, W6–W10), a finance acronym (NPV, WACC, YTM, CAPM), or Vietnamese/English keywords.",
+    cmdMissingWeekTitle: "Course Syllabus Coverage Note",
+    cmdHintNav: "Navigate",
+    cmdHintOpen: "Open",
+    cmdHintClose: "Close",
+    cmdHintLang: "Toggle VI/EN",
 
     /* Home */
     heroTag1: "Interactive Course",
@@ -8253,6 +8999,1372 @@ const MASTERY_QUIZ = [
 
 
 /* ==========================================================================
+   IPM SMART SEARCH & COMMAND PALETTE ENGINE
+   Features:
+   - Cross-language VI/EN & Vietnamese accent-insensitive normalization
+   - Accent-preserving <mark> keyword highlighting & smart snippet extraction
+   - Week code (W1–W10) & finance acronym recognition + syllabus exception cards
+   - Typo-tolerant client-side fuzzy matching (1–2 chars, Damerau-Levenshtein)
+   - 200ms debounced search, filter tabs, localStorage history & full keyboard UX
+   ========================================================================== */
+
+(function () {
+  const RECENT_STORAGE_KEY = "ipm_smart_search_recent_v1";
+  const MAX_RECENT = 6;
+  const DEBOUNCE_MS = 200;
+
+  /* ------------------------------------------------------------------------
+     1. VIETNAMESE NORMALIZATION & ACCENT-PRESERVING HIGHLIGHTING
+     ------------------------------------------------------------------------ */
+
+  /**
+   * Strips HTML tags (and hidden tooltip popup text) to produce clean plain text
+   * suitable for full-text indexing and snippet previews.
+   */
+  function stripHtml(html) {
+    if (!html) return "";
+    return String(html)
+      .replace(/<span class="term-tip-bubble"[\s\S]*?<\/span>/gi, "")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<\/(p|li|div|tr|h[1-6])>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  /**
+   * Vietnamese & cross-language string normalization:
+   * 1. Lowercase
+   * 2. Map Vietnamese letter đ/Đ -> d (not decomposed by Unicode NFD)
+   * 3. Unicode NFD decomposition + strip combining diacritical marks ([\u0300-\u036f])
+   * 4. Normalize punctuation, dashes and math separators into single spaces
+   *
+   * Example: "Dòng tiền Tự do (FCFF / FCFE)" -> "dong tien tu do fcff fcfe"
+   */
+  function normalizeText(str) {
+    if (!str) return "";
+    return String(str)
+      .toLowerCase()
+      .replace(/[đð]/g, "d")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[–—−]/g, "-")
+      .replace(/[^a-z0-9%+\-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  /**
+   * Builds a normalized version of `original` while keeping an exact character-index
+   * map back to `original`, so searching "dong tien tu do" highlights the real
+   * accented text "Dòng tiền Tự do" with zero diacritic distortion.
+   */
+  function buildNormalizedWithMap(original) {
+    const raw = String(original || "");
+    let normChars = [];
+    let origStarts = [];
+    let origEnds = [];
+    let prevWasSpace = true;
+
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      let base = ch.toLowerCase().replace(/[đð]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (!base) continue;
+
+      for (let k = 0; k < base.length; k++) {
+        const c = base[k];
+        if (/[a-z0-9%+\-]/.test(c)) {
+          normChars.push(c === "–" || c === "—" ? "-" : c);
+          origStarts.push(i);
+          origEnds.push(i + 1);
+          prevWasSpace = false;
+        } else if (!prevWasSpace) {
+          normChars.push(" ");
+          origStarts.push(i);
+          origEnds.push(i + 1);
+          prevWasSpace = true;
+        }
+      }
+    }
+
+    return { norm: normChars.join(""), origStarts, origEnds };
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /**
+   * Boundary-aware normalized token matcher:
+   * - 1–2 char tokens (e.g., "do", "tu", "pv"): exact whole-word match only
+   *   so Vietnamese syllables never falsely match inside longer words ("doanh", "future").
+   * - 3–4 char tokens: word-start prefix match (e.g., "wac" matches "wacc", "capm" matches "capm").
+   * - 5+ char tokens / multi-word phrases: substring match allowed (e.g., "valuation" in "overvaluation").
+   */
+  function hasBoundaryMatch(normStr, needle) {
+    if (!normStr || !needle) return false;
+    if (needle.length >= 5 || needle.includes(" ")) {
+      return normStr.includes(needle);
+    }
+    let from = 0;
+    while (from <= normStr.length - needle.length) {
+      const pos = normStr.indexOf(needle, from);
+      if (pos === -1) return false;
+      const startOk = pos === 0 || normStr[pos - 1] === " ";
+      const endPos = pos + needle.length;
+      const endOk = endPos === normStr.length || normStr[endPos] === " ";
+      if (needle.length <= 2 ? (startOk && endOk) : startOk) {
+        return true;
+      }
+      from = pos + 1;
+    }
+    return false;
+  }
+
+  /**
+   * Highlights all matching spans (exact phrase, normalized tokens, or synonyms)
+   * inside `originalText`, preserving original casing and Vietnamese diacritics.
+   */
+  function highlightMatch(originalText, queryTokens, rawPhrase) {
+    const text = String(originalText || "");
+    if (!text) return "";
+    if (!rawPhrase && (!queryTokens || queryTokens.length === 0)) {
+      return escapeHtml(text);
+    }
+
+    const { norm, origStarts, origEnds } = buildNormalizedWithMap(text);
+    if (!norm) return escapeHtml(text);
+
+    const ranges = [];
+
+    function collectMatches(needle, requireWholeWord, requireStartBoundary) {
+      let from = 0;
+      while (from <= norm.length - needle.length) {
+        const pos = norm.indexOf(needle, from);
+        if (pos === -1) break;
+        const endExclusive = pos + needle.length;
+        const startOk = !requireStartBoundary || pos === 0 || norm[pos - 1] === " ";
+        const endOk = !requireWholeWord || endExclusive === norm.length || norm[endExclusive] === " ";
+        if (startOk && endOk) {
+          const endPos = endExclusive - 1;
+          if (origStarts[pos] !== undefined && origEnds[endPos] !== undefined) {
+            ranges.push([origStarts[pos], origEnds[endPos]]);
+          }
+          from = endExclusive;
+        } else {
+          from = pos + 1;
+        }
+      }
+    }
+
+    // 1) If the full multi-word phrase matches, highlight the clean phrase without noisy token fragments
+    if (rawPhrase && rawPhrase.includes(" ")) {
+      collectMatches(rawPhrase, true, true);
+    }
+
+    // 2) Otherwise match individual tokens / synonyms with clean word-boundary rules
+    if (ranges.length === 0) {
+      const needles = [];
+      if (rawPhrase && rawPhrase.length >= 2 && !rawPhrase.includes(" ")) needles.push(rawPhrase);
+      (queryTokens || []).forEach(tk => {
+        if (tk && tk.length >= 2 && !needles.includes(tk)) needles.push(tk);
+      });
+
+      needles.forEach(needle => {
+        if (needle.includes(" ")) {
+          collectMatches(needle, true, true);
+        } else if (needle.length <= 2) {
+          collectMatches(needle, true, true);
+        } else if (needle.length <= 4) {
+          collectMatches(needle, false, true);
+        } else {
+          collectMatches(needle, false, false);
+        }
+      });
+    }
+
+    // If no direct substring matched, check fuzzy word-level match so typos still highlight
+    if (ranges.length === 0 && queryTokens && queryTokens.length > 0) {
+      const wordRe = /[a-z0-9%+\-]+/g;
+      let m;
+      while ((m = wordRe.exec(norm)) !== null) {
+        const w = m[0];
+        if (w.length < 3) continue;
+        for (let i = 0; i < queryTokens.length; i++) {
+          const qt = queryTokens[i];
+          const maxD = qt.length >= 6 ? 2 : (qt.length >= 4 ? 1 : 0);
+          if (maxD > 0 && damerauLevenshtein(qt, w, maxD) <= maxD) {
+            const sIdx = m.index;
+            const eIdx = m.index + w.length - 1;
+            if (origStarts[sIdx] !== undefined && origEnds[eIdx] !== undefined) {
+              ranges.push([origStarts[sIdx], origEnds[eIdx]]);
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    if (ranges.length === 0) return escapeHtml(text);
+
+    // Merge overlapping highlight spans
+    ranges.sort((a, b) => a[0] - b[0]);
+    const merged = [ranges[0]];
+    for (let i = 1; i < ranges.length; i++) {
+      const prev = merged[merged.length - 1];
+      if (ranges[i][0] <= prev[1]) {
+        prev[1] = Math.max(prev[1], ranges[i][1]);
+      } else {
+        merged.push(ranges[i]);
+      }
+    }
+
+    let out = "";
+    let cursor = 0;
+    merged.forEach(([start, end]) => {
+      out += escapeHtml(text.slice(cursor, start));
+      out += `<mark class="cmd-hl">${escapeHtml(text.slice(start, end))}</mark>`;
+      cursor = end;
+    });
+    out += escapeHtml(text.slice(cursor));
+    return out;
+  }
+
+  /**
+   * Extracts a concise excerpt centered around the first keyword hit so the user
+   * immediately sees matching context inside the 2-line preview.
+   */
+  function extractSnippet(fullText, queryTokens, rawPhrase, maxLen) {
+    const clean = String(fullText || "").trim();
+    const limit = maxLen || 138;
+    if (clean.length <= limit) return clean;
+
+    const { norm, origStarts } = buildNormalizedWithMap(clean);
+    let hitOrigIdx = -1;
+
+    if (rawPhrase && rawPhrase.length >= 2) {
+      const p = norm.indexOf(rawPhrase);
+      if (p !== -1 && origStarts[p] !== undefined) hitOrigIdx = origStarts[p];
+    }
+    if (hitOrigIdx === -1 && queryTokens) {
+      for (let i = 0; i < queryTokens.length; i++) {
+        if (queryTokens[i].length < 2) continue;
+        const p = norm.indexOf(queryTokens[i]);
+        if (p !== -1 && origStarts[p] !== undefined) {
+          hitOrigIdx = origStarts[p];
+          break;
+        }
+      }
+    }
+
+    if (hitOrigIdx <= 36) {
+      return clean.slice(0, limit).trim() + "…";
+    }
+    const start = Math.max(0, hitOrigIdx - 34);
+    const end = Math.min(clean.length, start + limit);
+    return (start > 0 ? "…" : "") + clean.slice(start, end).trim() + (end < clean.length ? "…" : "");
+  }
+
+  /* ------------------------------------------------------------------------
+     2. CROSS-LANGUAGE FINANCE ALIASES, WEEK PARSER & SYLLABUS EXCEPTIONS
+     ------------------------------------------------------------------------ */
+
+  const CROSS_LANG_SYNONYMS = [
+    ["free cash flow", "dong tien tu do", "fcff", "fcfe"],
+    ["weighted average cost of capital", "chi phi von binh quan", "wacc"],
+    ["net present value", "gia tri hien tai rong", "npv"],
+    ["present value", "gia tri hien tai", "chiet khau"],
+    ["time value of money", "gia tri thoi gian cua tien", "tvm"],
+    ["real risk free rate", "lai suat phi rui ro thuc", "rrfr"],
+    ["risk premium", "phan bu rui ro"],
+    ["holding period return", "ty suat ky nam giu", "hpr"],
+    ["holding period yield", "loi suat ky nam giu", "hpy"],
+    ["arithmetic mean", "trung binh cong"],
+    ["geometric mean", "trung binh nhan"],
+    ["expected return", "loi nhuan ky vong"],
+    ["variance", "phuong sai"],
+    ["standard deviation", "do lech chuan", "volatility", "do bien dong"],
+    ["coefficient of variation", "he so bien thien"],
+    ["covariance", "hiep phuong sai"],
+    ["correlation", "he so tuong quan", "tuong quan"],
+    ["diversification", "da dang hoa"],
+    ["dividend discount model", "mo hinh chiet khau co tuc", "ddm"],
+    ["gordon growth model", "mo hinh tang truong gordon", "ggm"],
+    ["terminal value", "gia tri ket thuc"],
+    ["book value", "gia tri so sach"],
+    ["residual earnings", "thu nhap thang du"],
+    ["bond valuation", "dinh gia trai phieu"],
+    ["bond duration", "thoi luong trai phieu", "duration"],
+    ["current yield", "loi suat hien hanh"],
+    ["zero coupon", "khong coupon", "chiet khau sau"],
+    ["yield to maturity", "loi suat dao han", "ytm"],
+    ["yield to call", "loi suat mua lai", "ytc"],
+    ["default risk", "rui ro vo no"],
+    ["credit rating", "xep hang tin nhiem"],
+    ["interest rate risk", "rui ro lai suat"],
+    ["derivatives", "chung khoan phai sinh", "phai sinh"],
+    ["forward contract", "hop dong ky han", "forwards"],
+    ["futures contract", "hop dong tuong lai", "futures"],
+    ["options contract", "hop dong quyen chon", "quyen chon"],
+    ["call option", "quyen chon mua"],
+    ["put option", "quyen chon ban"],
+    ["swaps", "hop dong hoan doi", "hoan doi"],
+    ["margin call", "lenh goi ky quy", "goi ky quy"],
+    ["initial margin", "ky quy ban dau"],
+    ["maintenance margin", "ky quy duy tri"],
+    ["marking to market", "thanh toan hang ngay"],
+    ["leverage", "don bay"],
+    ["dow theory", "ly thuyet dow"],
+    ["efficient market hypothesis", "thi truong hieu qua", "random walk", "emh"],
+    ["efficient frontier", "duong bien hieu qua"],
+    ["systematic risk", "rui ro he thong"],
+    ["unsystematic risk", "rui ro phi he thong"],
+    ["capital market line", "duong thi truong von", "cml"],
+    ["security market line", "duong thi truong chung khoan", "sml"],
+    ["arbitrage pricing theory", "ly thuyet dinh gia chenh lech", "apt"],
+    ["fundamental analysis", "phan tich co ban"],
+    ["technical analysis", "phan tich ky thuat"],
+    ["head and shoulders", "vai dau vai"],
+    ["support", "nguong ho tro", "san ho tro"],
+    ["resistance", "nguong khang cu", "tran khang cu"],
+    ["breakout", "but pha", "pha vo nguong"],
+    ["simple moving average", "trung binh dong", "sma"],
+    ["portfolio management", "quan tri danh muc"],
+    ["active portfolio", "chien luoc chu dong"],
+    ["passive portfolio", "chien luoc thu dong"],
+    ["attribution analysis", "phan tich phan bo hieu qua"],
+    ["mutual fund", "quy tuong ho"],
+    ["private equity", "von co phan tu nhan"],
+    ["venture capital", "dau tu mao hiem"],
+    ["hedge fund", "quy phong ho"],
+    ["real assets", "tai san thuc"],
+    ["debentures", "trai phieu doanh nghiep", "giay nhan no"],
+    ["preference shares", "co phieu uu dai"],
+    ["equity shares", "co phieu pho thong"]
+  ];
+
+  // Available lecture weeks in this BUV IPM course: W1–W3 and W6–W10 (no W4, W5, or W11+)
+  const AVAILABLE_WEEKS = new Set([1, 2, 3, 6, 7, 8, 9, 10]);
+
+  /**
+   * Detects week patterns such as "w6", "w6b", "week 6", "tuan 6", "w1-2", "w10a".
+   */
+  function parseWeekQuery(normQ) {
+    const m = normQ.match(/^(?:w|week\s*|tuan\s*)(\d{1,2})(?:\s*-\s*(\d{1,2}))?([ab])?$/i);
+    if (!m) return null;
+    const num = parseInt(m[1], 10);
+    const sub = m[3] ? m[3].toLowerCase() : "";
+    const exactCode = m[2] ? `w${num}-${m[2]}` : `w${num}${sub}`;
+    return { weekNum: num, sub, exactCode };
+  }
+
+  /**
+   * Returns a syllabus coverage notice if the user searches for a week without
+   * dedicated lecture slides in BUV IPM (Weeks 4–5 or Weeks 11–12+).
+   */
+  function getMissingWeekException(weekInfo, lang) {
+    if (!weekInfo || AVAILABLE_WEEKS.has(weekInfo.weekNum)) return null;
+    const w = weekInfo.weekNum;
+    const isVi = lang === "vi";
+
+    if (w === 4 || w === 5) {
+      return {
+        title: isVi
+          ? `Không có bài giảng riêng cho Tuần ${w} (W${w})`
+          : `No separate lecture slides for Week ${w} (W${w})`,
+        desc: isVi
+          ? `Tài liệu khóa học BUV IPM được cung cấp gồm các bài giảng từ W1–W3 và W6–W10 (không có bộ slide riêng cho W4–W5). Bạn có thể chuyển nhanh sang bài liền trước (W3b) hoặc bài liền sau (W6a):`
+          : `The provided BUV IPM course materials cover W1–W3 and W6–W10 (there are no separate lecture decks for W4–W5). Jump directly to the adjacent lessons below:`,
+        suggestions: [
+          { label: isVi ? "Mở W3b · Rủi ro & Đa dạng hóa →" : "Open W3b · Risk & Diversification →", route: "l6" },
+          { label: isVi ? "Mở W6a · Định giá Cổ phiếu (GGM/DDM) →" : "Open W6a · Stock Valuation (GGM/DDM) →", route: "l7" }
+        ]
+      };
+    }
+
+    if (w >= 11) {
+      return {
+        title: isVi
+          ? `Không có bài giảng riêng cho Tuần ${w} (W${w})`
+          : `No separate lecture deck for Week ${w} (W${w})`,
+        desc: isVi
+          ? `Tài liệu khóa học BUV IPM gồm các bài giảng từ W1–W3 và W6–W10. Tuần 11–12 là buổi thuyết trình / ôn thi (và International Portfolio Management là bài tập lớn ở W10) nên không có slide lý thuyết riêng. Gợi ý chuyển sang:`
+          : `BUV IPM lecture decks cover W1–W3 and W6–W10. Weeks 11–12 are presentation and exam review sessions (with International Portfolio Management noted as an assignment in W10). Suggested next steps:`,
+        suggestions: [
+          { label: isVi ? "Mở W10b · Quản trị Danh mục →" : "Open W10b · Portfolio Management →", route: "l14" },
+          { label: isVi ? "Làm Mastery Quiz (30 câu) →" : "Take Mastery Quiz (30 Qs) →", route: "quiz" }
+        ]
+      };
+    }
+
+    return null;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. BOUNDED DAMERAU-LEVENSHTEIN FUZZY MATCHER (1–2 CHAR TYPO TOLERANCE)
+     ------------------------------------------------------------------------ */
+
+  /**
+   * Computes Damerau-Levenshtein edit distance (insert, delete, substitute, adjacent swap)
+   * with early exit once distance exceeds `maxDist` (typically 1 or 2).
+   */
+  function damerauLevenshtein(a, b, maxDist) {
+    const la = a.length;
+    const lb = b.length;
+    if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+    if (a === b) return 0;
+
+    const dp = Array.from({ length: la + 1 }, () => new Int16Array(lb + 1));
+    for (let i = 0; i <= la; i++) dp[i][0] = i;
+    for (let j = 0; j <= lb; j++) dp[0][j] = j;
+
+    for (let i = 1; i <= la; i++) {
+      let rowMin = maxDist + 1;
+      for (let j = 1; j <= lb; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        let val = Math.min(
+          dp[i - 1][j] + 1,      // deletion
+          dp[i][j - 1] + 1,      // insertion
+          dp[i - 1][j - 1] + cost // substitution
+        );
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          val = Math.min(val, dp[i - 2][j - 2] + 1); // adjacent transposition
+        }
+        dp[i][j] = val;
+        if (val < rowMin) rowMin = val;
+      }
+      if (rowMin > maxDist) return maxDist + 1;
+    }
+    return dp[la][lb];
+  }
+
+  /* ------------------------------------------------------------------------
+     4. BILINGUAL SEARCH INDEX BUILDER (LESSONS, CONCEPTS, FORMULAS, GLOSSARY, QUIZ)
+     ------------------------------------------------------------------------ */
+
+  let SEARCH_INDEX = [];
+
+  function extractWeekNumbers(weekCode) {
+    const nums = [];
+    const matches = String(weekCode || "").match(/\d+/g);
+    if (matches) matches.forEach(n => nums.push(parseInt(n, 10)));
+    return nums;
+  }
+
+  function buildSearchIndex() {
+    const items = [];
+    const trackMap = {};
+    (TRACKS || []).forEach(tr => { trackMap[tr.id] = tr; });
+
+    function finalizeItem(raw) {
+      const titleNormVi = normalizeText(raw.title.vi);
+      const titleNormEn = normalizeText(raw.title.en);
+      const kwNorm = normalizeText((raw.keywords || []).join(" "));
+      const bodyNormVi = normalizeText(raw.body.vi);
+      const bodyNormEn = normalizeText(raw.body.en);
+      const weekCodeNorm = normalizeText(raw.weekCode);
+
+      const titleTokenSet = new Set(`${titleNormVi} ${titleNormEn} ${kwNorm}`.split(" ").filter(Boolean));
+      const bodyTokenSet = new Set(`${bodyNormVi} ${bodyNormEn}`.split(" ").filter(t => t.length >= 3));
+
+      return Object.assign({}, raw, {
+        _norm: {
+          weekCode: weekCodeNorm,
+          weekNums: extractWeekNumbers(raw.weekCode),
+          titleVi: titleNormVi,
+          titleEn: titleNormEn,
+          kw: kwNorm,
+          bodyVi: bodyNormVi,
+          bodyEn: bodyNormEn,
+          titleTokens: Array.from(titleTokenSet),
+          bodyTokens: Array.from(bodyTokenSet)
+        }
+      });
+    }
+
+    // A) Lessons + Core Concepts + Lesson Quick Check entry points
+    (LESSON_ORDER || []).forEach((lid, orderIdx) => {
+      const l = LESSONS[lid];
+      if (!l) return;
+      const tr = trackMap[l.track];
+      const trackLabel = tr
+        ? { vi: `${tr.code} · ${tr.title.vi}`, en: `${tr.code} · ${tr.title.en}` }
+        : { vi: "", en: "" };
+
+      const objVi = (l.objectives || []).map(o => o.vi).join(" ");
+      const objEn = (l.objectives || []).map(o => o.en).join(" ");
+      const takVi = (l.takeaways || []).map(o => stripHtml(o.vi)).join(" ");
+      const takEn = (l.takeaways || []).map(o => stripHtml(o.en)).join(" ");
+      const conceptNames = (l.concepts || []).map(c => `${c.name.vi} ${c.name.en}`).join(" ");
+
+      // 1. Lesson item
+      items.push(finalizeItem({
+        id: `lesson-${lid}`,
+        category: "lessons",
+        type: "lesson",
+        order: orderIdx,
+        route: lid,
+        weekCode: l.weekCode,
+        track: trackLabel,
+        title: { vi: l.title.vi, en: l.title.en },
+        body: {
+          vi: `${l.hook.vi} ${objVi} ${takVi}`,
+          en: `${l.hook.en} ${objEn} ${takEn}`
+        },
+        keywords: [l.weekCode, `week ${extractWeekNumbers(l.weekCode).join(" ")}`, `tuan ${extractWeekNumbers(l.weekCode).join(" ")}`, tr ? tr.code : "", conceptNames]
+      }));
+
+      // 2. Each Core Concept card
+      (l.concepts || []).forEach((c, ci) => {
+        items.push(finalizeItem({
+          id: `concept-${lid}-${ci}`,
+          category: "lessons",
+          type: "concept",
+          order: orderIdx + 0.01 * (ci + 1),
+          route: lid,
+          conceptIdx: ci,
+          weekCode: l.weekCode,
+          track: trackLabel,
+          title: { vi: c.name.vi, en: c.name.en },
+          body: { vi: stripHtml(c.def.vi), en: stripHtml(c.def.en) },
+          keywords: [l.weekCode, l.title.vi, l.title.en]
+        }));
+      });
+
+      // 3. Lesson Quick Check (grouped per lesson + individual searchable question text)
+      const qcTextVi = (l.quickCheck || []).map(q => q.q.vi).join(" • ");
+      const qcTextEn = (l.quickCheck || []).map(q => q.q.en).join(" • ");
+      items.push(finalizeItem({
+        id: `qc-${lid}`,
+        category: "quiz",
+        type: "quiz",
+        quizKind: "quickcheck",
+        order: 100 + orderIdx,
+        route: lid,
+        weekCode: l.weekCode,
+        track: trackLabel,
+        title: {
+          vi: `Quick Check ${l.weekCode}: ${l.title.vi}`,
+          en: `${l.weekCode} Quick Check: ${l.title.en}`
+        },
+        body: { vi: qcTextVi, en: qcTextEn },
+        keywords: [l.weekCode, "quick check", "quiz", "bai tap", "trac nghiem", "on tap"]
+      }));
+    });
+
+    // B) Core Formulas (24)
+    (FORMULAS || []).forEach((f, fi) => {
+      const l = LESSONS[f.lesson];
+      const tr = trackMap[f.track];
+      const trackLabel = tr
+        ? { vi: `${tr.code} · ${tr.title.vi}`, en: `${tr.code} · ${tr.title.en}` }
+        : { vi: "", en: "" };
+      items.push(finalizeItem({
+        id: `formula-${fi}`,
+        category: "ref",
+        type: "formula",
+        order: 30 + fi * 0.1,
+        route: "formulas",
+        formulaIdx: fi,
+        weekCode: l ? l.weekCode : "Ref",
+        track: trackLabel,
+        title: { vi: f.name.vi, en: f.name.en },
+        body: {
+          vi: `${f.expr} — ${f.symbols.vi} ${f.example.vi}`,
+          en: `${f.expr} — ${f.symbols.en} ${f.example.en}`
+        },
+        keywords: [f.expr, f.copyText, f.importance, l ? l.weekCode : "", "formula", "cong thuc"]
+      }));
+    });
+
+    // C) Course Glossary (59)
+    (GLOSSARY || []).forEach((g, gi) => {
+      const l = LESSONS[g.lesson];
+      const tr = trackMap[g.track];
+      const trackLabel = tr
+        ? { vi: `${tr.code} · ${tr.title.vi}`, en: `${tr.code} · ${tr.title.en}` }
+        : { vi: "", en: "" };
+      items.push(finalizeItem({
+        id: `glossary-${gi}`,
+        category: "ref",
+        type: "glossary",
+        order: 50 + gi * 0.1,
+        route: "formulas",
+        glossaryIdx: gi,
+        weekCode: l ? l.weekCode : "Ref",
+        track: trackLabel,
+        title: {
+          vi: g.termVi ? `${g.term} (${g.termVi})` : g.term,
+          en: g.term
+        },
+        body: { vi: g.def.vi, en: g.def.en },
+        keywords: [g.term, g.termVi || "", g.importance, l ? l.weekCode : "", "glossary", "thuat ngu", "tu dien"]
+      }));
+    });
+
+    // D) Mastery Quiz (30 individual questions + top-level quiz shortcut)
+    items.push(finalizeItem({
+      id: "mq-hub",
+      category: "quiz",
+      type: "quiz",
+      quizKind: "mastery-hub",
+      order: 90,
+      route: "quiz",
+      weekCode: "Quiz",
+      track: { vi: "Ôn tập tổng hợp · 6 Track", en: "Cumulative Review · All 6 Tracks" },
+      title: { vi: "Mastery Quiz Tổng hợp (30 câu)", en: "Cumulative Mastery Quiz (30 Qs)" },
+      body: {
+        vi: "30 câu hỏi trắc nghiệm tổng hợp không trùng Quick Check, phân bổ đều 5 câu mỗi Track kèm đồng hồ bấm giờ và phân tích kết quả.",
+        en: "30 cumulative multiple-choice questions across all 6 Tracks (5 per track) with timer, review flags, and detailed track breakdown."
+      },
+      keywords: ["mastery quiz", "quiz", "test", "exam", "on tap", "kiem tra", "trac nghiem", "30"]
+    }));
+
+    (MASTERY_QUIZ || []).forEach((q, qi) => {
+      const l = LESSONS[q.lesson];
+      const tr = trackMap[q.track];
+      const trackLabel = tr
+        ? { vi: `${tr.code} · ${tr.title.vi}`, en: `${tr.code} · ${tr.title.en}` }
+        : { vi: "", en: "" };
+      items.push(finalizeItem({
+        id: `mq-${qi}`,
+        category: "quiz",
+        type: "quiz",
+        quizKind: "mastery-q",
+        mqIndex: qi,
+        order: 120 + qi * 0.1,
+        route: "quiz",
+        weekCode: l ? l.weekCode : "Quiz",
+        track: trackLabel,
+        title: {
+          vi: `Mastery Quiz #${qi + 1}: ${q.q.vi}`,
+          en: `Mastery Quiz #${qi + 1}: ${q.q.en}`
+        },
+        body: { vi: q.explanation.vi, en: q.explanation.en },
+        keywords: [l ? l.weekCode : "", "mastery quiz", "quiz", "trac nghiem"]
+      }));
+    });
+
+    SEARCH_INDEX = items;
+    return items;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. RELEVANCE SCORING & SEARCH EXECUTION
+     ------------------------------------------------------------------------ */
+
+  /**
+   * Expands a normalized query with cross-language finance synonyms so searching
+   * "dong tien tu do" also matches "free cash flow" / "fcff" / "fcfe", and vice versa.
+   */
+  function expandCrossLangTerms(normQ, tokens) {
+    const extras = new Set();
+    CROSS_LANG_SYNONYMS.forEach(group => {
+      const hit = group.some(term => normQ.includes(term) || tokens.includes(term));
+      if (hit) {
+        group.forEach(term => {
+          if (term !== normQ) extras.add(term);
+        });
+      }
+    });
+    return Array.from(extras);
+  }
+
+  /**
+   * Scores a single indexed record against the parsed query context.
+   * Priority hierarchy:
+   *  1. Exact Week Code / Week Number match (W6b, week 6, tuan 6)
+   *  2. Exact finance acronym / keyword match (WACC, NPV, CAPM, YTM...)
+   *  3. Exact phrase / prefix match in VI or EN title
+   *  4. All query tokens matched in title/keywords
+   *  5. Cross-language synonym expansion match
+   *  6. Body/definition match
+   *  7. Typo-tolerant Damerau-Levenshtein fuzzy match (1–2 chars)
+   */
+  function scoreItem(item, ctx) {
+    const n = item._norm;
+    let score = 0;
+
+    // 1) Week code & week number boost (strictly ranks Lessons first, then Concepts, Ref, Quiz)
+    if (ctx.weekInfo) {
+      const wn = ctx.weekInfo.weekNum;
+      const isExact = n.weekCode === ctx.weekInfo.exactCode;
+      const isSameNum = n.weekNums.includes(wn);
+      if (isExact || isSameNum) {
+        const mult = isExact ? 1.35 : 1.0;
+        const baseByType = { lesson: 360, concept: 210, formula: 165, glossary: 150, quiz: 110 };
+        return Math.round((baseByType[item.type] || 100) * mult);
+      }
+      return 0;
+    }
+
+    // 2) Exact phrase match in VI / EN title or body
+    let phraseHit = false;
+    if (ctx.normQ.length >= 2) {
+      if (n.titleEn === ctx.normQ || n.titleVi === ctx.normQ) {
+        score += 210;
+        phraseHit = true;
+      } else if (n.titleEn.startsWith(ctx.normQ) || n.titleVi.startsWith(ctx.normQ)) {
+        score += 155;
+        phraseHit = true;
+      } else if (hasBoundaryMatch(n.titleEn, ctx.normQ) || hasBoundaryMatch(n.titleVi, ctx.normQ)) {
+        score += 125;
+        phraseHit = true;
+      }
+      // Exact acronym or short keyword hit
+      if (ctx.normQ.length <= 8 && n.titleTokens.includes(ctx.normQ)) {
+        score += 150;
+        phraseHit = true;
+      }
+      if (hasBoundaryMatch(n.kw, ctx.normQ)) {
+        score += 80;
+        phraseHit = true;
+      }
+      if (hasBoundaryMatch(n.bodyEn, ctx.normQ) || hasBoundaryMatch(n.bodyVi, ctx.normQ)) {
+        score += 48;
+        phraseHit = true;
+      }
+    }
+
+    // 3) Per-token matching + typo-tolerant fuzzy matching (1–2 edits)
+    let matchedTokens = 0;
+    ctx.tokens.forEach(tk => {
+      if (tk.length === 0) return;
+
+      // Exact / boundary-aware token hit in title, keywords, or body
+      if (n.titleTokens.includes(tk)) {
+        score += 54;
+        matchedTokens++;
+        return;
+      }
+      if (hasBoundaryMatch(n.titleEn, tk) || hasBoundaryMatch(n.titleVi, tk) || hasBoundaryMatch(n.kw, tk)) {
+        score += 38;
+        matchedTokens++;
+        return;
+      }
+      if (hasBoundaryMatch(n.bodyEn, tk) || hasBoundaryMatch(n.bodyVi, tk)) {
+        score += 18;
+        matchedTokens++;
+        return;
+      }
+
+      // Fuzzy match (1 edit for len 4–5; up to 2 edits for len >= 6)
+      const maxDist = tk.length >= 6 ? 2 : (tk.length >= 4 ? 1 : 0);
+      if (maxDist > 0) {
+        let bestTitleDist = maxDist + 1;
+        for (let i = 0; i < n.titleTokens.length; i++) {
+          const d = damerauLevenshtein(tk, n.titleTokens[i], maxDist);
+          if (d < bestTitleDist) bestTitleDist = d;
+          if (bestTitleDist === 1) break;
+        }
+        if (bestTitleDist <= maxDist) {
+          score += bestTitleDist === 1 ? 34 : 22;
+          matchedTokens++;
+          return;
+        }
+
+        let bestBodyDist = maxDist + 1;
+        for (let i = 0; i < n.bodyTokens.length; i++) {
+          const d = damerauLevenshtein(tk, n.bodyTokens[i], maxDist);
+          if (d < bestBodyDist) bestBodyDist = d;
+          if (bestBodyDist === 1) break;
+        }
+        if (bestBodyDist <= maxDist) {
+          score += bestBodyDist === 1 ? 12 : 7;
+          matchedTokens++;
+        }
+      }
+    });
+
+    // Bonus when ALL typed tokens matched
+    if (ctx.tokens.length > 1 && matchedTokens === ctx.tokens.length) {
+      score += 45;
+    }
+
+    // 4) Cross-language synonym expansion bonus
+    let synonymHit = false;
+    if (ctx.synonyms.length > 0) {
+      for (let i = 0; i < ctx.synonyms.length; i++) {
+        const syn = ctx.synonyms[i];
+        if (hasBoundaryMatch(n.titleEn, syn) || hasBoundaryMatch(n.titleVi, syn)) {
+          score += 72;
+          synonymHit = true;
+          break;
+        }
+        if (hasBoundaryMatch(n.kw, syn) || hasBoundaryMatch(n.bodyEn, syn) || hasBoundaryMatch(n.bodyVi, syn)) {
+          score += 36;
+          synonymHit = true;
+          break;
+        }
+      }
+    }
+
+    // Multi-word precision guard: avoid returning unrelated items that only share short syllables/stopwords
+    if (ctx.tokens.length >= 2 && !phraseHit && !synonymHit) {
+      const minRequired = (ctx.synonyms.length > 0 || ctx.tokens.length === 2)
+        ? ctx.tokens.length
+        : Math.ceil(ctx.tokens.length * 0.7);
+      if (matchedTokens < minRequired) {
+        return 0;
+      }
+    }
+
+    // Small structural tie-breaker: prefer Lessons & Concepts over deep Quiz items when scores tie
+    if (score > 0) {
+      const typeBoost = { lesson: 14, concept: 10, formula: 9, glossary: 8, quiz: 4 };
+      score += typeBoost[item.type] || 0;
+    }
+
+    return score;
+  }
+
+  function runSearch(rawQuery) {
+    const normQ = normalizeText(rawQuery);
+    if (!normQ) {
+      return { results: [], counts: { all: 0, lessons: 0, ref: 0, quiz: 0 }, weekInfo: null, highlightTokens: [], normQ: "" };
+    }
+
+    const tokens = normQ.split(" ").filter(Boolean);
+    const weekInfo = parseWeekQuery(normQ);
+    const synonyms = expandCrossLangTerms(normQ, tokens);
+    const ctx = { normQ, tokens, weekInfo, synonyms };
+
+    const scored = [];
+    for (let i = 0; i < SEARCH_INDEX.length; i++) {
+      const item = SEARCH_INDEX[i];
+      const sc = scoreItem(item, ctx);
+      if (sc >= 18) {
+        scored.push({ item, score: sc });
+      }
+    }
+
+    scored.sort((a, b) => (b.score - a.score) || (a.item.order - b.item.order));
+
+    const counts = { all: scored.length, lessons: 0, ref: 0, quiz: 0 };
+    scored.forEach(s => {
+      if (counts[s.item.category] !== undefined) counts[s.item.category]++;
+    });
+
+    // Highlight direct typed tokens first; only fall back to tight synonyms when needed
+    const directTokens = tokens.slice();
+    const synonymTokens = synonyms.filter(syn => syn.length >= 3 && !directTokens.includes(syn));
+
+    return { results: scored, counts, weekInfo, directTokens, synonymTokens, normQ };
+  }
+
+  /* ------------------------------------------------------------------------
+     6. RECENT HISTORY (localStorage) & QUICK STUDY SUGGESTIONS
+     ------------------------------------------------------------------------ */
+
+  function readRecent() {
+    try {
+      const raw = window.localStorage.getItem(RECENT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRecent(query) {
+    const clean = String(query || "").trim();
+    if (!clean || clean.length < 2) return;
+    const prev = readRecent().filter(q => q.toLowerCase() !== clean.toLowerCase());
+    prev.unshift(clean);
+    try {
+      window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(prev.slice(0, MAX_RECENT)));
+    } catch (e) {}
+  }
+
+  function removeRecent(query) {
+    const next = readRecent().filter(q => q !== query);
+    try {
+      window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+    } catch (e) {}
+  }
+
+  function clearRecent() {
+    try {
+      window.localStorage.removeItem(RECENT_STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  const QUICK_SUGGESTIONS = [
+    { query: "NPV", label: { vi: "W1–2 · NPV", en: "W1–2 · NPV" } },
+    { query: "W6b", label: { vi: "W6b · FCFF / WACC", en: "W6b · FCFF / WACC" } },
+    { query: "GGM", label: { vi: "W6a · Gordon Growth", en: "W6a · Gordon Growth" } },
+    { query: "Duration", label: { vi: "W7 · Bond Duration", en: "W7 · Bond Duration" } },
+    { query: "CAPM", label: { vi: "W8 · CAPM & SML", en: "W8 · CAPM & SML" } },
+    { query: "Margin Call", label: { vi: "W9b · Margin Call", en: "W9b · Margin Call" } },
+    { query: "EIC", label: { vi: "W10a · EIC & SMA", en: "W10a · EIC & SMA" } },
+    { query: "Sharpe", label: { vi: "W10b · Sharpe & Treynor", en: "W10b · Sharpe & Treynor" } }
+  ];
+
+  /* ------------------------------------------------------------------------
+     7. COMMAND PALETTE MODAL CONTROLLER & KEYBOARD UX
+     ------------------------------------------------------------------------ */
+
+  const ui = {
+    open: false,
+    query: "",
+    activeTab: "all",
+    activeIndex: 0,
+    visibleItems: [],
+    lastSearch: null,
+    debounceTimer: null,
+    isMac: /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "")
+  };
+
+  function t(key) {
+    return window.APP_T ? window.APP_T(key) : key;
+  }
+  function getLang() {
+    return window.APP_LANG === "en" ? "en" : "vi";
+  }
+
+  function typeLabel(type) {
+    if (type === "lesson") return t("cmdTypeLesson");
+    if (type === "concept") return t("cmdTypeConcept");
+    if (type === "formula") return t("cmdTypeFormula");
+    if (type === "glossary") return t("cmdTypeGlossary");
+    return t("cmdTypeQuiz");
+  }
+
+  function syncShortcutBadges() {
+    const modK = ui.isMac ? "⌘ K" : "Ctrl K";
+    const modLang = ui.isMac ? "⌥ A" : "Alt A";
+    document.querySelectorAll("[data-kbd-search]").forEach(el => { el.textContent = modK; });
+    document.querySelectorAll("[data-kbd-lang]").forEach(el => { el.textContent = modLang; });
+  }
+
+  function syncPaletteStaticText() {
+    const input = document.getElementById("cmdInput");
+    if (input) input.placeholder = t("cmdInputPlaceholder");
+
+    const closeBtn = document.getElementById("cmdCloseBtn");
+    if (closeBtn) closeBtn.textContent = window.innerWidth <= 720 ? t("cmdCloseBtn") : "Esc";
+
+    const tabs = [
+      { id: "all", label: t("cmdTabAll") },
+      { id: "lessons", label: t("cmdTabLessons") },
+      { id: "ref", label: t("cmdTabRef") },
+      { id: "quiz", label: t("cmdTabQuiz") }
+    ];
+    tabs.forEach(tb => {
+      const el = document.querySelector(`[data-cmd-tab="${tb.id}"] .cmd-tab-label`);
+      if (el) el.textContent = tb.label;
+    });
+
+    const footerHints = document.getElementById("cmdFooterHints");
+    if (footerHints) {
+      const modLang = ui.isMac ? "⌥ A" : "Alt A";
+      footerHints.innerHTML = `
+        <span class="cmd-hint"><kbd class="kbd-chip">↑</kbd><kbd class="kbd-chip">↓</kbd> ${t("cmdHintNav")}</span>
+        <span class="cmd-hint"><kbd class="kbd-chip">↵</kbd> ${t("cmdHintOpen")}</span>
+        <span class="cmd-hint"><kbd class="kbd-chip">Esc</kbd> ${t("cmdHintClose")}</span>
+        <span class="cmd-hint"><kbd class="kbd-chip">${modLang}</kbd> ${t("cmdHintLang")}</span>
+      `;
+    }
+    syncShortcutBadges();
+  }
+
+  function updateTabCounts(counts) {
+    const hasQuery = ui.query.trim().length > 0;
+    ["all", "lessons", "ref", "quiz"].forEach(tabId => {
+      const tabEl = document.querySelector(`[data-cmd-tab="${tabId}"]`);
+      if (!tabEl) return;
+      tabEl.classList.toggle("active", ui.activeTab === tabId);
+      tabEl.setAttribute("aria-selected", ui.activeTab === tabId ? "true" : "false");
+      const badge = tabEl.querySelector(".cmd-tab-count");
+      if (badge) {
+        badge.textContent = hasQuery ? String(counts[tabId] || 0) : "";
+        badge.style.display = hasQuery ? "inline-flex" : "none";
+      }
+    });
+  }
+
+  function renderPaletteBody() {
+    const body = document.getElementById("cmdBody");
+    if (!body) return;
+    const lang = getLang();
+    const rawQ = ui.query.trim();
+
+    const clearBtn = document.getElementById("cmdClearBtn");
+    if (clearBtn) clearBtn.classList.toggle("visible", rawQ.length > 0);
+
+    // Empty query state: Recent Searches + Quick Study Suggestions
+    if (!rawQ) {
+      ui.visibleItems = [];
+      ui.activeIndex = 0;
+      updateTabCounts({ all: 0, lessons: 0, ref: 0, quiz: 0 });
+
+      const recents = readRecent();
+      let html = "";
+
+      if (recents.length > 0) {
+        html += `
+          <div class="cmd-section-head">
+            <span>🕒 ${t("cmdRecentTitle")}</span>
+            <button type="button" class="cmd-link-btn" id="cmdClearRecentBtn">${t("cmdClearRecent")}</button>
+          </div>
+          <div class="cmd-chip-wrap">
+            ${recents.map(rq => `
+              <button type="button" class="cmd-chip" data-cmd-suggest="${escapeHtml(rq)}">
+                <span>${escapeHtml(rq)}</span>
+                <span class="cmd-chip-del" data-cmd-del-recent="${escapeHtml(rq)}" title="Remove" aria-label="Remove">×</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="cmd-section-head">
+          <span>⚡ ${t("cmdQuickTitle")}</span>
+        </div>
+        <div class="cmd-chip-wrap">
+          ${QUICK_SUGGESTIONS.map(s => `
+            <button type="button" class="cmd-chip" data-cmd-suggest="${escapeHtml(s.query)}">${escapeHtml(s.label[lang])}</button>
+          `).join("")}
+        </div>
+      `;
+
+      body.innerHTML = html;
+      bindEmptyStateEvents(body);
+      return;
+    }
+
+    // Search execution
+    const res = runSearch(rawQ);
+    ui.lastSearch = res;
+    updateTabCounts(res.counts);
+
+    const filtered = (ui.activeTab === "all"
+      ? res.results
+      : res.results.filter(r => r.item.category === ui.activeTab)
+    ).slice(0, 28);
+
+    ui.visibleItems = filtered.map(r => r.item);
+    if (ui.activeIndex >= ui.visibleItems.length) ui.activeIndex = 0;
+
+    let html = "";
+
+    // Syllabus missing-week coverage exception banner (e.g., W4, W5, W11, W12)
+    const missingEx = getMissingWeekException(res.weekInfo, lang);
+    if (missingEx) {
+      html += `
+        <div class="cmd-exception-card" role="note">
+          <div class="cmd-exception-title">⚠️ ${escapeHtml(missingEx.title)}</div>
+          <div class="cmd-exception-desc">${escapeHtml(missingEx.desc)}</div>
+          <div class="cmd-exception-actions">
+            ${missingEx.suggestions.map(sg => `
+              <button type="button" class="btn btn-outline btn-sm" data-cmd-jump-route="${sg.route}">${escapeHtml(sg.label)}</button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    if (ui.visibleItems.length === 0) {
+      if (!missingEx) {
+        html += `
+          <div class="cmd-empty">
+            <div class="cmd-empty-icon">🔍</div>
+            <div class="cmd-empty-title">${t("cmdNoResultsTitle")}</div>
+            <div class="cmd-empty-sub">${t("cmdNoResultsSub")}</div>
+          </div>
+        `;
+      }
+      body.innerHTML = html;
+      bindExceptionEvents(body);
+      return;
+    }
+
+    html += `<div class="cmd-section-head"><span>${t("cmdResultsTitle")} (${ui.visibleItems.length})</span></div>`;
+    html += ui.visibleItems.map((item, idx) => {
+      const titleText = item.title[lang] || item.title.en;
+      const bodyText = item.body[lang] || item.body.en;
+      const trackText = item.track[lang] || item.track.en;
+
+      // Prefer highlighting exact typed tokens; use bilingual synonyms if user searched cross-language
+      const combinedNorm = normalizeText(`${titleText} ${bodyText}`);
+      const hasDirectHit = res.directTokens.some(tk => tk.length >= 2 && hasBoundaryMatch(combinedNorm, tk));
+      const hlTokens = hasDirectHit ? res.directTokens : res.directTokens.concat(res.synonymTokens);
+
+      const snippetRaw = extractSnippet(bodyText, hlTokens, res.normQ, 134);
+      const titleHtml = highlightMatch(titleText, hlTokens, res.normQ);
+      const snippetHtml = highlightMatch(snippetRaw, hlTokens, res.normQ);
+
+      return `
+        <button type="button" class="cmd-item ${idx === ui.activeIndex ? "active" : ""}"
+                role="option" aria-selected="${idx === ui.activeIndex ? "true" : "false"}"
+                data-cmd-idx="${idx}">
+          <span class="cmd-week-badge">${escapeHtml(item.weekCode)}</span>
+          <span class="cmd-item-main">
+            <span class="cmd-item-top">
+              <span class="cmd-item-title">${titleHtml}</span>
+              <span class="cmd-type-pill cmd-type-${item.type}">${escapeHtml(typeLabel(item.type))}</span>
+            </span>
+            ${trackText ? `<span class="cmd-item-track" style="display:block;">${escapeHtml(trackText)}</span>` : ""}
+            <span class="cmd-item-snippet">${snippetHtml}</span>
+          </span>
+          <span class="cmd-item-arrow" aria-hidden="true">↵</span>
+        </button>
+      `;
+    }).join("");
+
+    body.innerHTML = html;
+    bindExceptionEvents(body);
+
+    body.querySelectorAll("[data-cmd-idx]").forEach(btn => {
+      const idx = parseInt(btn.getAttribute("data-cmd-idx"), 10);
+      btn.addEventListener("mouseenter", () => setActiveIndex(idx, false));
+      btn.addEventListener("click", () => selectResult(idx));
+    });
+  }
+
+  function bindEmptyStateEvents(body) {
+    const clearBtn = body.querySelector("#cmdClearRecentBtn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        clearRecent();
+        renderPaletteBody();
+      });
+    }
+    body.querySelectorAll("[data-cmd-del-recent]").forEach(del => {
+      del.addEventListener("click", e => {
+        e.stopPropagation();
+        removeRecent(del.getAttribute("data-cmd-del-recent"));
+        renderPaletteBody();
+      });
+    });
+    body.querySelectorAll("[data-cmd-suggest]").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const q = chip.getAttribute("data-cmd-suggest");
+        setQueryImmediate(q);
+      });
+    });
+  }
+
+  function bindExceptionEvents(body) {
+    body.querySelectorAll("[data-cmd-jump-route]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const route = btn.getAttribute("data-cmd-jump-route");
+        closePalette();
+        if (window.IPM_APP && window.IPM_APP.navigateToResult) {
+          window.IPM_APP.navigateToResult({ route, type: "lesson" });
+        } else {
+          window.location.hash = `#${route}`;
+        }
+      });
+    });
+  }
+
+  function setQueryImmediate(q) {
+    clearTimeout(ui.debounceTimer);
+    ui.query = q;
+    ui.activeIndex = 0;
+    const input = document.getElementById("cmdInput");
+    if (input) {
+      input.value = q;
+      input.focus();
+    }
+    renderPaletteBody();
+  }
+
+  function setActiveIndex(idx, shouldScroll) {
+    if (ui.visibleItems.length === 0) return;
+    const len = ui.visibleItems.length;
+    ui.activeIndex = ((idx % len) + len) % len;
+    const body = document.getElementById("cmdBody");
+    if (!body) return;
+    body.querySelectorAll("[data-cmd-idx]").forEach(el => {
+      const i = parseInt(el.getAttribute("data-cmd-idx"), 10);
+      const isAct = i === ui.activeIndex;
+      el.classList.toggle("active", isAct);
+      el.setAttribute("aria-selected", isAct ? "true" : "false");
+      if (isAct && shouldScroll) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function selectResult(idx) {
+    const item = ui.visibleItems[idx];
+    if (!item) return;
+    if (ui.query.trim()) saveRecent(ui.query.trim());
+    closePalette();
+    if (window.IPM_APP && window.IPM_APP.navigateToResult) {
+      window.IPM_APP.navigateToResult(item);
+    } else {
+      window.location.hash = `#${item.route}`;
+    }
+  }
+
+  function openPalette(initialQuery) {
+    const overlay = document.getElementById("cmdPaletteOverlay");
+    const input = document.getElementById("cmdInput");
+    if (!overlay || !input) return;
+
+    if (SEARCH_INDEX.length === 0) buildSearchIndex();
+    ui.open = true;
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    syncPaletteStaticText();
+    if (typeof initialQuery === "string") {
+      ui.query = initialQuery;
+      input.value = initialQuery;
+    }
+    ui.activeIndex = 0;
+    renderPaletteBody();
+
+    setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 30);
+  }
+
+  function closePalette() {
+    const overlay = document.getElementById("cmdPaletteOverlay");
+    if (!overlay) return;
+    ui.open = false;
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  function init() {
+    buildSearchIndex();
+    syncPaletteStaticText();
+
+    // Sidebar + Mobile header triggers
+    const sbTrigger = document.getElementById("sidebarSearchTrigger");
+    if (sbTrigger) sbTrigger.addEventListener("click", () => openPalette());
+    const mobTrigger = document.getElementById("mobileSearchBtn");
+    if (mobTrigger) mobTrigger.addEventListener("click", () => openPalette());
+
+    // Modal overlay click-outside to close
+    const overlay = document.getElementById("cmdPaletteOverlay");
+    if (overlay) {
+      overlay.addEventListener("click", e => {
+        if (e.target === overlay) closePalette();
+      });
+    }
+
+    const closeBtn = document.getElementById("cmdCloseBtn");
+    if (closeBtn) closeBtn.addEventListener("click", closePalette);
+
+    const clearBtn = document.getElementById("cmdClearBtn");
+    if (clearBtn) clearBtn.addEventListener("click", () => setQueryImmediate(""));
+
+    // Debounced input typing (200ms)
+    const input = document.getElementById("cmdInput");
+    if (input) {
+      input.addEventListener("input", () => {
+        const val = input.value;
+        ui.query = val;
+        ui.activeIndex = 0;
+        clearTimeout(ui.debounceTimer);
+        if (!val.trim()) {
+          renderPaletteBody();
+          return;
+        }
+        ui.debounceTimer = setTimeout(() => {
+          renderPaletteBody();
+        }, DEBOUNCE_MS);
+      });
+    }
+
+    // Filter tabs
+    document.querySelectorAll("[data-cmd-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ui.activeTab = btn.getAttribute("data-cmd-tab");
+        ui.activeIndex = 0;
+        renderPaletteBody();
+        if (input) input.focus();
+      });
+    });
+
+    // Global keyboard shortcuts: Ctrl+K / Cmd+K, "/", ArrowUp/Down, Enter, Esc
+    document.addEventListener("keydown", e => {
+      const key = (e.key || "").toLowerCase();
+      const target = e.target;
+      const inEditable = target && (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable
+      );
+
+      // Ctrl+K / Cmd+K toggles Command Palette from anywhere
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && key === "k") {
+        e.preventDefault();
+        if (ui.open) closePalette();
+        else openPalette();
+        return;
+      }
+
+      // "/" opens Command Palette when not typing in another field
+      if (!ui.open && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "/") {
+        e.preventDefault();
+        openPalette();
+        return;
+      }
+
+      if (!ui.open) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIndex(ui.activeIndex + 1, true);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIndex(ui.activeIndex - 1, true);
+      } else if (e.key === "Enter") {
+        if (ui.visibleItems.length > 0) {
+          e.preventDefault();
+          selectResult(ui.activeIndex);
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (ui.open) syncPaletteStaticText();
+    });
+  }
+
+  window.IPM_SMART_SEARCH = {
+    init,
+    open: openPalette,
+    close: closePalette,
+    isOpen: () => ui.open,
+    syncLanguage: () => {
+      syncPaletteStaticText();
+      if (ui.open) renderPaletteBody();
+    },
+    normalizeText,
+    damerauLevenshtein,
+    search: runSearch,
+    getIndex: () => SEARCH_INDEX
+  };
+})();
+
+
+/* ==========================================================================
    CORE SPA APPLICATION ENGINE
    Router (#home, #l1..#l8, #formulas, #quiz) · i18n · Theme · Quick Check ·
    Mastery Quiz · Formulas & Glossary · Safe localStorage
@@ -8362,8 +10474,15 @@ const MASTERY_QUIZ = [
       const key = el.getAttribute("data-i18n-aria");
       if (key) el.setAttribute("aria-label", t(key));
     });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (key) el.setAttribute("placeholder", t(key));
+    });
     const mLang = document.getElementById("mobileLangBtn");
     if (mLang) mLang.textContent = state.lang === "vi" ? "🇻🇳 VI" : "🇬🇧 EN";
+    if (window.IPM_SMART_SEARCH && window.IPM_SMART_SEARCH.syncLanguage) {
+      window.IPM_SMART_SEARCH.syncLanguage();
+    }
   }
 
   function getProgressStats() {
@@ -8686,10 +10805,10 @@ const MASTERY_QUIZ = [
       mid: { cls: "diff-mid", label: "Mid" },
       advance: { cls: "diff-advance", label: "Advance" }
     };
-    const conceptsHtml = l.concepts.map(c => {
+    const conceptsHtml = l.concepts.map((c, ci) => {
       const dm = diffMeta[c.level] || diffMeta.basic;
       return `
-      <div class="concept-card">
+      <div class="concept-card" data-concept-idx="${ci}">
         <div class="concept-name">
           <span>${loc(c.name)}</span>
           <span class="pill diff-badge ${dm.cls}">${dm.label}</span>
@@ -8970,10 +11089,11 @@ const MASTERY_QUIZ = [
       const items = fFiltered.filter(f => f.track === tr.id);
       if (items.length === 0) return;
       formulasHtml += `<h3 style="margin:18px 0 10px; color:var(--primary);">${tr.code}: ${loc(tr.title)}</h3>`;
-      items.forEach((f, idx) => {
+      items.forEach(f => {
+        const origIdx = FORMULAS.indexOf(f);
         const im = impMeta[f.importance] || impMeta.important;
         formulasHtml += `
-          <div class="formula-card">
+          <div class="formula-card" data-formula-idx="${origIdx}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong style="font-size:1.02rem; color:var(--text-main);">${loc(f.name)}</strong>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -8999,9 +11119,10 @@ const MASTERY_QUIZ = [
     let glossaryHtml = "";
     if (gFiltered.length > 0) {
       const rows = gFiltered.map(g => {
+        const origIdx = GLOSSARY.indexOf(g);
         const im = impMeta[g.importance] || impMeta.important;
         return `
-        <tr>
+        <tr data-glossary-idx="${origIdx}">
           <td>
             <strong>${g.term}</strong>
             ${state.lang === "vi" && g.termVi ? `<div style="font-size:0.82rem; color:var(--text-muted);">${g.termVi}</div>` : ""}
@@ -9413,15 +11534,96 @@ const MASTERY_QUIZ = [
       bindNavLinks(main);
     }
 
-    if (scrollTop) window.scrollTo({ top: 0, behavior: "instant" });
+    if (state.pendingScrollSelector) {
+      const sel = state.pendingScrollSelector;
+      state.pendingScrollSelector = null;
+      flashAndScrollTo(sel);
+    } else if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
 
-  function toggleLang() {
+  function toggleLang(showFeedback) {
     state.lang = state.lang === "vi" ? "en" : "vi";
     window.APP_LANG = state.lang;
     persist();
     renderView(false);
+    if (showFeedback) {
+      showToast(t("langSwitchedToast"));
+    }
   }
+
+  function flashAndScrollTo(selector) {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.remove("search-flash-target");
+        void el.offsetWidth;
+        el.classList.add("search-flash-target");
+      }, 60);
+    });
+  }
+
+  /**
+   * Public navigation bridge used by Smart Search Command Palette:
+   * Routes to the matching lesson / formula / glossary / quiz item, clears conflicting
+   * page filters when needed, scrolls directly to the target card, and flashes it.
+   */
+  function navigateToResult(item) {
+    if (!item || !item.route) return;
+    closeDrawer();
+
+    // Reset Formulas & Glossary filter so targeted formula/term is guaranteed visible
+    if (item.route === "formulas" && (item.type === "formula" || item.type === "glossary")) {
+      state.fgSearch = "";
+      state.fgTrack = "all";
+    }
+
+    // If navigating to a specific Mastery Quiz question, jump straight to that question
+    if (item.route === "quiz" && item.quizKind === "mastery-q" && typeof item.mqIndex === "number") {
+      initMasteryQuiz(false);
+      if (state.mq) {
+        state.mq.submitted = false;
+        const pos = state.mq.qOrder.indexOf(item.mqIndex);
+        if (pos !== -1) state.mq.current = pos;
+      }
+    }
+
+    // Determine deep target element to scroll & spotlight once rendered
+    let targetSelector = null;
+    if (item.type === "concept" && typeof item.conceptIdx === "number") {
+      targetSelector = `[data-concept-idx="${item.conceptIdx}"]`;
+    } else if (item.type === "formula" && typeof item.formulaIdx === "number") {
+      targetSelector = `[data-formula-idx="${item.formulaIdx}"]`;
+    } else if (item.type === "glossary" && typeof item.glossaryIdx === "number") {
+      targetSelector = `[data-glossary-idx="${item.glossaryIdx}"]`;
+    } else if (item.type === "quiz" && item.quizKind === "quickcheck") {
+      targetSelector = `#sec-f`;
+    } else if (item.type === "quiz" && item.quizKind === "mastery-q") {
+      targetSelector = `.qc-card`;
+    }
+    state.pendingScrollSelector = targetSelector;
+
+    const targetRoute = item.route;
+    const sameRoute = state.route === targetRoute;
+    state.route = targetRoute;
+    if (window.location.hash !== `#${targetRoute}`) {
+      window.location.hash = `#${targetRoute}`;
+    } else if (sameRoute) {
+      renderView(!targetSelector);
+    } else {
+      renderView(!targetSelector);
+    }
+  }
+
+  window.IPM_APP = {
+    navigateToResult,
+    toggleLang,
+    getLang: () => state.lang,
+    getTheme: () => state.theme
+  };
 
   function toggleTheme() {
     state.theme = state.theme === "light" ? "dark" : "light";
@@ -9439,9 +11641,9 @@ const MASTERY_QUIZ = [
     });
 
     const langBtn = document.getElementById("langToggleBtn");
-    if (langBtn) langBtn.addEventListener("click", toggleLang);
+    if (langBtn) langBtn.addEventListener("click", () => toggleLang(false));
     const mLangBtn = document.getElementById("mobileLangBtn");
-    if (mLangBtn) mLangBtn.addEventListener("click", toggleLang);
+    if (mLangBtn) mLangBtn.addEventListener("click", () => toggleLang(false));
 
     const themeBtn = document.getElementById("themeToggleBtn");
     if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
@@ -9459,6 +11661,13 @@ const MASTERY_QUIZ = [
     if (bd) bd.addEventListener("click", closeDrawer);
 
     document.addEventListener("keydown", e => {
+      // Hotkey Alt + A (or Option + A on Mac): Instant VI <-> EN language switch
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === "KeyA" || (e.key || "").toLowerCase() === "a")) {
+        e.preventDefault();
+        toggleLang(true);
+        return;
+      }
+
       if (e.key === "Escape") {
         closeDrawer();
         document.querySelectorAll(".term-tip.open").forEach(x => x.classList.remove("open"));
@@ -9470,6 +11679,9 @@ const MASTERY_QUIZ = [
     });
 
     renderView(false);
+    if (window.IPM_SMART_SEARCH && window.IPM_SMART_SEARCH.init) {
+      window.IPM_SMART_SEARCH.init();
+    }
   }
 
   if (document.readyState === "loading") {
